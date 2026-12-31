@@ -11,8 +11,8 @@ class TextNormalizer:
             },
             "optional": {
                 # 改行制御
-                "newlines_to_space": ("BOOLEAN", {"default": True}),
-                "max_consecutive_newlines": ("INT", {"default": 0, "min": 0, "max": 20}),
+                "newlines_to_space": ("BOOLEAN", {"default": False}),
+                "max_consecutive_newlines": ("INT", {"default": 1, "min": 0, "max": 20, "tooltip": "0 = unlimited. Applies when newlines_to_space is off."}),
                 "normalize_crlf": ("BOOLEAN", {"default": True}),
 
                 # 余計な文字の圧縮
@@ -76,25 +76,33 @@ class TextNormalizer:
         text = text.replace(r"\/*", ESC_BLOCK_OPEN)
         text = text.replace(r"\*/", ESC_BLOCK_CLOSE)
 
-        # Remove block comments, including multiline blocks.
-        text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+        # Distinguish block-only lines from existing blank lines.
+        block = "\uE005"
+        while block in text:
+            block += "\uE005"
+        text = re.sub(r"/\*.*?\*/", block, text, flags=re.DOTALL)
 
         lines = []
-        for line in text.splitlines():
-            stripped = line.lstrip()
-            if stripped.startswith("#"):
+        for raw in text.splitlines(keepends=True):
+            line = raw.rstrip("\r\n")
+            ending = raw[len(line):]
+            if block in line:
+                line = line.replace(block, "")
+                if not line.strip():
+                    continue
+            if line.lstrip().startswith("#"):
                 continue
 
             slash_idx = TextNormalizer._find_slash_comment(line)
 
             if slash_idx != -1:
                 line = line[:slash_idx].rstrip()
+                if not line:
+                    continue
 
-            if line.strip() == "":
-                continue
-            lines.append(line)
+            lines.append(line + ending)
 
-        text = "\n".join(lines)
+        text = "".join(lines)
 
         # Restore escaped markers.
         text = text.replace(ESC_HASH, "#")
@@ -127,21 +135,21 @@ class TextNormalizer:
 
         if newlines_to_space:
             # 改行をすべてスペースへ
-            out = out.replace("\n", " ")
-        else:
+            out = re.sub(r"\r\n?|\n", " ", out)
+        elif max_consecutive_newlines > 0:
             # 連続改行を圧縮
-            pattern_nl = r"\n{" + str(max_consecutive_newlines + 1) + r",}"
-            out = re.sub(pattern_nl, "\n" * max_consecutive_newlines, out)
+            def limit_newlines(match):
+                return "".join(match.group().splitlines(keepends=True)[:max_consecutive_newlines])
+
+            out = re.sub(r"[\r\n]+", limit_newlines, out)
 
         # スペース圧縮
         if collapse_spaces:
             out = re.sub(r" {2,}", " ", out)
 
-        # カンマ圧縮
+        # Collapse commas and keep exactly one space after each comma.
         if collapse_commas:
-            out = re.sub(r",{2,}", ",", out)
-
-
+            out = re.sub(r",+[ \t]*", ", ", out)
 
         if strip_ends:
             out = out.strip()

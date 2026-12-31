@@ -34,13 +34,15 @@ Add **Text Normalizer (CLIP Prep)** from the `strings` category, connect text to
 | Input | Default | Description |
 | --- | ---: | --- |
 | `text` | — | Text to normalize |
-| `newlines_to_space` | `true` | Replace every line break with a space |
-| `max_consecutive_newlines` | `0` | Maximum number of consecutive line breaks to retain when `newlines_to_space` is disabled |
+| `newlines_to_space` | `false` | Replace every line break with a space |
+| `max_consecutive_newlines` | `1` | Limit consecutive line breaks when `newlines_to_space` is off. `0` keeps all line breaks. |
 | `normalize_crlf` | `true` | Convert CRLF and CR line endings to LF |
 | `collapse_spaces` | `true` | Replace repeated spaces with one space |
 | `collapse_commas` | `true` | Replace repeated commas with one comma |
-| `strip_comments` | `true` | Remove supported comments and empty lines |
+| `strip_comments` | `true` | Remove comments and comment-only lines, preserving existing blank lines during this step |
 | `strip_ends` | `true` | Remove whitespace at the beginning and end |
+
+To keep one blank line between paragraphs, set `newlines_to_space` to `false` and `max_consecutive_newlines` to `2`. Set `normalize_crlf` to `false` to keep the original line endings.
 
 ### Comment syntax
 
@@ -77,7 +79,8 @@ cinematic // remove this note
 With the default settings, the output is:
 
 ```text
-portrait, soft light, cinematic
+portrait, soft light,
+cinematic
 ```
 
 ---
@@ -114,13 +117,15 @@ git clone https://github.com/palealloy2999-prog/ComfyUI-normalize-lines.git
 | 入力 | 初期値 | 説明 |
 | --- | ---: | --- |
 | `text` | — | 正規化するテキスト |
-| `newlines_to_space` | `true` | すべての改行をスペースに置換 |
-| `max_consecutive_newlines` | `0` | `newlines_to_space` が無効な場合に残す連続改行の最大数 |
+| `newlines_to_space` | `false` | すべての改行をスペースに置換 |
+| `max_consecutive_newlines` | `1` | `newlines_to_space` が無効なときに残す連続改行の最大数。`0` は無制限 |
 | `normalize_crlf` | `true` | CRLF／CR の改行コードを LF に変換 |
 | `collapse_spaces` | `true` | 連続するスペースを1個に圧縮 |
 | `collapse_commas` | `true` | 連続するカンマを1個に圧縮 |
-| `strip_comments` | `true` | 対応するコメントと空行を削除 |
+| `strip_comments` | `true` | コメントとコメントだけの行を削除。この処理では元の空行を保持 |
 | `strip_ends` | `true` | 先頭と末尾の空白を削除 |
+
+段落間の空行を1行残すには、`newlines_to_space` を `false`、`max_consecutive_newlines` を `2` に設定します。元の改行コードも保持する場合は、`normalize_crlf` を `false` にします。
 
 ### コメント記法
 
@@ -157,5 +162,6 @@ cinematic // このメモを削除
 初期設定での出力:
 
 ```text
-portrait, soft light, cinematic
+portrait, soft light,
+cinematic
 ```
