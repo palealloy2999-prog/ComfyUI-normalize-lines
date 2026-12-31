@@ -2,6 +2,9 @@
 
 [English](#english) | [日本語](#日本語)
 
+<img width="726" height="278" alt="image" src="https://github.com/user-attachments/assets/50020a80-474f-4dd9-8b66-06b5794a00bc" />
+
+
 ## English
 
 `ComfyUI Normalize Lines` is a custom node that cleans and normalizes text before it is passed to CLIP or another text-processing node.
